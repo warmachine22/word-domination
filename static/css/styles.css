@@ -1,0 +1,635 @@
+/* Main Game Styles */
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
+body {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.container {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding-top: 0.5rem;
+    padding-bottom: 0.5rem;
+    overflow-y: auto;
+}
+
+header {
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+}
+
+/* Game Board Styles */
+.game-board-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 0.5rem 0;
+}
+
+.game-board {
+    display: grid;
+    gap: 6px;
+    max-width: 500px;
+    width: 100%;
+    aspect-ratio: 1/1;
+    margin: 0 auto;
+    /* Add clear visual border to indicate game board boundaries */
+    border: 2px solid var(--bs-gray-600);
+    border-radius: 12px;
+    padding: 8px;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    /* Default 5x5 grid */
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+}
+
+/* Grid size classes added dynamically by JavaScript */
+.grid-size-5 {
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(5, 1fr);
+    gap: 8px;
+}
+
+.grid-size-6 {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 7px;
+}
+
+.grid-size-7 {
+    grid-template-columns: repeat(7, 1fr);
+    grid-template-rows: repeat(7, 1fr);
+    gap: 6px;
+}
+
+.grid-size-8 {
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(8, 1fr);
+    gap: 5px;
+}
+
+.tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.6rem;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+    transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes tile-pop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+}
+
+/* Font size adaptation for larger grids */
+.smaller-tiles .tile {
+    font-size: 1.1rem;
+}
+
+/* Extra small for 8x8 grid */
+.grid-size-8 .tile {
+    font-size: 1rem;
+    border-radius: 6px;
+}
+
+/* Tile States */
+.tile-neutral {
+    background-color: var(--bs-gray-700);
+    color: var(--bs-light);
+}
+
+.tile-player1 {
+    background-color: #dc3545; /* Bootstrap danger/red */
+    color: var(--bs-light);
+}
+
+.tile-player2 {
+    background-color: #0d6efd; /* Bootstrap primary/blue */
+    color: var(--bs-light);
+}
+
+.tile-selected {
+    transform: scale(0.9);
+    box-shadow: 0 0 0 3px var(--bs-warning), 0 0 10px rgba(255, 193, 7, 0.5);
+    z-index: 10;
+}
+
+/* Add animation class that will be dynamically added to selected tiles */
+.tile-pop-animation {
+    animation: tile-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.tile-fortified {
+    position: relative;
+}
+
+.tile-fortified::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 3px solid white;
+    border-radius: 6px;
+    box-shadow: 0 0 5px rgba(255, 255, 255, 0.8);
+    pointer-events: none;
+}
+
+/* Add shield icon to indicate fortification */
+.tile-fortified::before {
+    content: "🛡️";
+    position: absolute;
+    font-size: 0.8rem;
+    top: 2px;
+    right: 2px;
+    opacity: 0.9;
+    text-shadow: 0 0 3px rgba(0, 0, 0, 0.7);
+    pointer-events: none;
+}
+
+/* Current Word Display */
+.current-word {
+    font-size: 2rem;
+    font-weight: bold;
+    text-align: center;
+    min-height: 3rem;
+    padding: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background-color: var(--bs-gray-800);
+    color: var(--bs-light);
+    box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.2);
+    transition: all 0.3s ease;
+    flex-wrap: wrap;
+}
+
+/* Individual letter styling */
+.letter-tile {
+    display: inline-block;
+    font-size: 2.2rem;
+    font-weight: bold;
+    padding: 0 0.2rem;
+    border-radius: 4px;
+    animation: letter-pop 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    margin: 0 0.1rem;
+}
+
+.letter-spacer {
+    width: 0.4rem;
+    display: inline-block;
+}
+
+/* Player-specific letter colors */
+.letter-player1 {
+    color: #ff6b6b; /* Brighter red for better visibility */
+}
+
+.letter-player2 {
+    color: #5d9cec; /* Brighter blue for better visibility */
+}
+
+@keyframes letter-pop {
+    0% { transform: scale(0.8); opacity: 0.5; }
+    50% { transform: scale(1.2); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* Turn Indicator */
+.turn-indicator.player1 {
+    color: #dc3545;
+}
+
+.turn-indicator.player2 {
+    color: #0d6efd;
+}
+
+/* Add pulsing animation for the badge */
+@keyframes pulse-animation {
+    0% {
+        transform: scale(1);
+        opacity: 1;
+    }
+    50% {
+        transform: scale(1.05);
+        opacity: 0.9;
+    }
+    100% {
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.pulse-animation {
+    animation: pulse-animation 1.5s infinite ease-in-out;
+    font-weight: bold;
+}
+
+/* Score Container */
+.score-container {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.player-score {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 1.1rem;
+}
+
+.player-color {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+}
+
+.p1-color {
+    background-color: #dc3545;
+}
+
+.p2-color {
+    background-color: #0d6efd;
+}
+
+.neutral-color {
+    background-color: var(--bs-gray-700);
+}
+
+/* Battle Log Styles */
+.word-history-panel {
+    display: flex;
+    flex-direction: column;
+}
+
+.word-history-panel .card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    border: 2px solid var(--bs-gray-500);
+}
+
+.word-history-panel .card-header {
+    background-color: var(--bs-gray-800);
+    color: var(--bs-light);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.word-history-panel .card-header::after {
+    content: "⇅";
+    font-size: 1.2rem;
+    color: var(--bs-gray-400);
+}
+
+.word-history-panel .card-body {
+    flex: 1;
+    overflow: hidden;
+    padding: 0.5rem;
+    position: relative;
+}
+
+.word-history {
+    max-height: 100%;
+    overflow-y: auto;
+    border-radius: 0.25rem;
+    /* Improve scroll visibility with subtle gradient */
+    background: 
+        linear-gradient(white 30%, rgba(255, 255, 255, 0)),
+        linear-gradient(rgba(255, 255, 255, 0), white 70%) 0 100%,
+        radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, .1), rgba(0, 0, 0, 0)),
+        radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, .1), rgba(0, 0, 0, 0)) 0 100%;
+    background-repeat: no-repeat;
+    background-size: 100% 40px, 100% 40px, 100% 14px, 100% 14px;
+    background-attachment: local, local, scroll, scroll;
+}
+
+.word-history .list-group-item {
+    padding: 0.5rem 0.75rem;
+    transition: background-color 0.2s ease;
+}
+
+.word-history .list-group-item:hover {
+    background-color: var(--bs-gray-100);
+}
+
+.word-history-player1 {
+    color: #dc3545;
+    border-left: 3px solid #dc3545;
+}
+
+.word-history-player2 {
+    color: #0d6efd;
+    border-left: 3px solid #0d6efd;
+}
+
+/* Game Message */
+.game-message {
+    font-weight: bold;
+    transition: opacity 0.3s ease;
+}
+
+/* Card styling */
+.card {
+    margin-bottom: 0.5rem;
+}
+
+.card-header {
+    padding: 0.5rem 1rem;
+}
+
+.card-body {
+    padding: 0.75rem;
+}
+
+/* Game info panel */
+.game-info-panel .card-body {
+    padding-bottom: 0.5rem;
+}
+
+/* Word formation area */
+.word-formation-area .card-body {
+    padding: 0.75rem;
+}
+
+.word-formation-area .card-title {
+    margin-bottom: 0.5rem;
+    font-size: 1rem;
+}
+
+/* Footer */
+footer {
+    padding-top: 0.5rem !important;
+    margin-top: 0.5rem !important;
+}
+
+/* Grid Size Selection */
+.grid-size-options {
+    margin: 1rem 0;
+}
+
+.grid-size-option {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.75rem;
+    border-radius: 0.5rem;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.grid-size-option:hover {
+    transform: translateY(-5px);
+}
+
+.grid-size-option.selected {
+    background-color: var(--bs-primary);
+    color: white;
+}
+
+.grid-preview {
+    display: grid;
+    gap: 2px;
+    background-color: var(--bs-gray-700);
+    border-radius: 4px;
+    padding: 4px;
+}
+
+.grid-preview.size-5x5 {
+    grid-template-columns: repeat(5, 10px);
+    grid-template-rows: repeat(5, 10px);
+}
+
+.grid-preview.size-6x6 {
+    grid-template-columns: repeat(6, 8px);
+    grid-template-rows: repeat(6, 8px);
+}
+
+.grid-preview.size-7x7 {
+    grid-template-columns: repeat(7, 7px);
+    grid-template-rows: repeat(7, 7px);
+}
+
+.grid-preview.size-8x8 {
+    grid-template-columns: repeat(8, 6px);
+    grid-template-rows: repeat(8, 6px);
+}
+
+.grid-preview::before {
+    content: "";
+    grid-column: 1 / -1;
+    grid-row: 1 / -1;
+    display: grid;
+    grid-template-columns: inherit;
+    grid-template-rows: inherit;
+    gap: inherit;
+}
+
+.grid-preview::before > * {
+    background-color: white;
+    border-radius: 2px;
+}
+
+/* Hamburger Menu Styling */
+.dropdown-toggle::after {
+    display: none;
+}
+
+#menuButton {
+    padding: 0.5rem 0.75rem;
+    font-size: 1.1rem;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+#menuButton:hover {
+    background-color: var(--bs-gray-700);
+    transform: scale(1.05);
+}
+
+.dropdown-menu {
+    border: 1px solid var(--bs-gray-700);
+    box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15);
+}
+
+.dropdown-item {
+    padding: 0.5rem 1rem;
+    display: flex;
+    align-items: center;
+}
+
+.dropdown-item:active {
+    background-color: var(--bs-gray-700);
+}
+
+/* Header styling */
+header {
+    margin-bottom: 0.5rem;
+}
+
+header h1 {
+    font-size: 1.75rem;
+    margin-bottom: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991px) {
+    .container {
+        max-width: 100%;
+        padding-left: 0.5rem;
+        padding-right: 0.5rem;
+    }
+    
+    .game-board {
+        gap: 4px;
+        max-width: 100%;
+    }
+    
+    .tile {
+        font-size: 1.2rem;
+    }
+    
+    .current-word {
+        font-size: 1.2rem;
+    }
+    
+    .word-history {
+        max-height: 150px;
+    }
+    
+    h1 {
+        font-size: 1.75rem;
+        margin-bottom: 0;
+    }
+    
+    .card-title {
+        font-size: 1rem;
+    }
+}
+
+/* Tablet portrait optimization */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: portrait) {
+    body {
+        overflow-y: auto;
+    }
+    
+    .game-board {
+        max-width: 80vw;
+    }
+    
+    .word-history {
+        max-height: 200px;
+    }
+    
+    /* Visual scroll indicator */
+    .word-history-panel::after {
+        content: "⟱ Scroll for more words ⟱";
+        display: block;
+        text-align: center;
+        font-size: 0.8rem;
+        opacity: 0.7;
+        padding: 0.3rem;
+    }
+}
+
+/* Tablet landscape optimization */
+@media (min-width: 768px) and (max-width: 1024px) and (orientation: landscape) {
+    .container {
+        padding-top: 0.2rem;
+        padding-bottom: 0.2rem;
+    }
+    
+    .game-board {
+        max-width: 50vh;
+        max-height: 50vh;
+    }
+    
+    .card {
+        margin-bottom: 0.3rem;
+    }
+    
+    .word-history {
+        max-height: 30vh;
+    }
+    
+    h1 {
+        font-size: 1.5rem;
+    }
+    
+    .card-header {
+        padding: 0.3rem 0.75rem;
+    }
+    
+    .card-body {
+        padding: 0.4rem;
+    }
+}
+
+@media (min-height: 800px) {
+    .word-history {
+        max-height: 250px;
+    }
+}
+
+@media (max-width: 767px) {
+    .player-score {
+        font-size: 0.95rem;
+        gap: 5px;
+    }
+    
+    .game-board {
+        gap: 3px;
+    }
+    
+    .tile {
+        font-size: 1rem;
+    }
+    
+    .current-word {
+        font-size: 1.1rem;
+        min-height: 2rem;
+    }
+    
+    .word-history .list-group-item {
+        padding: 0.4rem 0.6rem;
+        font-size: 0.9rem;
+    }
+    
+    .card-header {
+        padding: 0.4rem 0.75rem;
+    }
+    
+    .card-body {
+        padding: 0.5rem;
+    }
+    
+    /* Visual scroll indicator for mobile */
+    .word-history-panel::after {
+        content: "⟱ Scroll for more words ⟱";
+        display: block;
+        text-align: center;
+        font-size: 0.8rem;
+        opacity: 0.7;
+        padding: 0.3rem;
+    }
+}
